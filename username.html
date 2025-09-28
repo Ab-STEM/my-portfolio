@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Non-Solvable Username!</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #575757, #000000);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .glass {
+        
+        border: 3px solid hsl(0,0%,100%,15.3);
+        border-radius: 12px;
+        background: hsl(0,0%,100%,0.2);
+        backdrop-filter: blur(2px);
+        box-shadow: inset 0 0 5px 1px hsl(0,0%,100%,0.2);
+        padding: 2rem;
+        width: 360px;
+        height: 700px;
+        text-align: center;
+        height:max-content;
+    }
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0px 6px 18px rgba(0,0,0,0.15);
+      width: 360px;
+      text-align: center;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      color: red;
+      font-weight: bold;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="glass">
+    <h2>Create Username(if You can ;\)</h2>
+    <input type="text" id="username" placeholder="Enter username">
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const msg = document.getElementById("message");
+    const input = document.getElementById("username");
+
+    
+    const rules = [
+      { check: u => u.length === 13, error: "❌ Must be exactly 13 characters long." },
+      { check: u => /[αβγ]/.test(u), error: "❌ Must include at least one Greek letter (α, β, γ)." },
+      { check: u => !/[aeiou]/i.test(u), error: "❌ Cannot contain vowels (a, e, i, o, u)." },
+      { check: u => {
+          const today = new Date();
+          const yyyymmdd = today.getFullYear().toString() +
+            String(today.getMonth() + 1).padStart(2, '0') +
+            String(today.getDate()).padStart(2, '0');
+          return u.includes(yyyymmdd);
+        },
+        error: () => {
+          const today = new Date();
+          const yyyymmdd = today.getFullYear().toString() +
+            String(today.getMonth() + 1).padStart(2, '0') +
+            String(today.getDate()).padStart(2, '0');
+          return `❌ Must include today’s date (${yyyymmdd}).`;
+        }
+      },
+      { check: u => /[🤡🔥💀]/.test(u), error: "❌ Needs at least one emoji (🤡, 🔥, 💀)." },
+      { check: u => u === u.split("").reverse().join(""), error: "❌ Must be a palindrome (same backwards)." },
+      { check: u => /010|101/.test(u), error: "❌ Must include binary code (like 010101)." },
+      { check: () => false, error: "❌ Sorry, this username is still not allowed. Try again." } // last trap
+    ];
+
+    input.addEventListener("input", () => {
+      const username = input.value;
+
+      for (let rule of rules) {
+        if (!rule.check(username)) {
+          // dynamic error messages (function or string)
+          msg.textContent = typeof rule.error === "function" ? rule.error() : rule.error;
+          return;
+        }
+      }
+    });
+
+    // Show first rule immediately
+    msg.textContent = typeof rules[0].error === "function" ? rules[0].error() : rules[0].error;
+  </script>
+</body>
+</html>
